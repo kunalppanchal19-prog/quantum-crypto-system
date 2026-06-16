@@ -1,0 +1,51 @@
+/* ============================================================
+   Global base styles + design tokens for the dark quantum theme
+   ============================================================ */
+:root {
+  /* Core palette */
+  --bg-0: #06070d;          /* deepest background */
+  --bg-1: #0b0d18;          /* page background */
+  --card-bg: rgba(18, 20, 34, 0.72);
+  --card-border: rgba(120, 130, 200, 0.18);
+
+  /* Text */
+  --text: #c7cce6;
+  --text-dim: #8089ad;
+  --text-bright: #f4f6ff;
+
+  /* Quantum accents */
+  --purple: #a855f7;
+  --purple-glow: rgba(168, 85, 247, 0.55);
+  --cyan: #22d3ee;
+  --cyan-glow: rgba(34, 211, 238, 0.5);
+  --green: #34e8a0;
+  --red: #ff5a78;
+
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Segoe UI", system-ui, Roboto, sans-serif;
+
+  color-scheme: dark;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg-1);
+  color: var(--text);
+}
+
+#root {
+  min-height: 100vh;
+}

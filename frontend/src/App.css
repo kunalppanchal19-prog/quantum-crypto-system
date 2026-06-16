@@ -1,0 +1,1456 @@
+/* ============================================================
+   Quantum dashboard — layout, cards, controls, animations
+   Tokens (colors, fonts) live in index.css :root
+   ============================================================ */
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  padding: 48px 24px 64px;
+  overflow: hidden;
+}
+
+/* ---------- Animated background ---------- */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(120, 130, 200, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 130, 200, 0.06) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(600px circle at 15% 0%, rgba(168, 85, 247, 0.18), transparent 45%),
+    radial-gradient(700px circle at 85% 10%, rgba(34, 211, 238, 0.14), transparent 45%);
+}
+
+/* Keep all real content above the backdrop layers. */
+.header,
+.grid,
+.history-panel,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Header ---------- */
+.header {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 48px;
+}
+
+.logo-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.25), rgba(34, 211, 238, 0.2));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 0 30px var(--purple-glow);
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #fff 0%, var(--purple) 55%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  margin: 14px 0 0;
+  color: var(--text-dim);
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ---------- Responsive card grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ---------- Card ---------- */
+.card {
+  position: relative;
+  /* `isolation` gives the card its own stacking context so the pulsing-glow
+     ::after layer (z-index: -1) stays neatly behind the content and never
+     leaks out behind the page background. */
+  isolation: isolate;
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+
+  /* Entrance: start hidden, then fade in + slide up on load.
+     `--card-index` (set per-card in App.jsx) staggers each card by 0.12s so
+     they cascade in one after another. */
+  opacity: 0;
+  animation: cardIn 0.6s ease forwards;
+  animation-delay: calc(var(--card-index, 0) * 0.12s);
+}
+
+/* Note: the `to` keyframe deliberately omits `transform`. That lets the final
+   resting transform fall back to the element's own value — so the :hover lift
+   below keeps working even after this `forwards` animation has finished. */
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+/* Glowing top edge tinted per accent. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  border-radius: 18px 18px 0 0;
+  opacity: 0.85;
+}
+
+/* Very gentle pulsing border glow.
+   Lives on a dedicated ::after layer (behind the content) so it never fights
+   with the card's hover box-shadow. We pulse only the opacity for subtlety. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 18px;
+  pointer-events: none;
+  animation: borderPulse 4.5s ease-in-out infinite;
+}
+.accent-purple::after {
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
+}
+.accent-cyan::after {
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.28);
+}
+@keyframes borderPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.85; }
+}
+
+.accent-purple::before {
+  background: linear-gradient(90deg, transparent, var(--purple), transparent);
+}
+.accent-cyan::before {
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+}
+.accent-purple:hover {
+  border-color: var(--purple-glow);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(168, 85, 247, 0.25);
+}
+.accent-cyan:hover {
+  border-color: var(--cyan-glow);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(34, 211, 238, 0.22);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.card-icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.card-tag {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+/* ---------- Form fields ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field > span {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.field-row {
+  display: flex;
+  gap: 14px;
+}
+.field-row .field {
+  flex: 1;
+}
+
+input[type="number"],
+input[type="text"] {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 15px;
+  font-family: var(--mono);
+  color: var(--text-bright);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+/* ---------- Button ---------- */
+.btn {
+  margin-top: auto;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--purple), #7c3aed);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.accent-cyan .btn {
+  background: linear-gradient(135deg, var(--cyan), #0891b2);
+  box-shadow: 0 6px 20px rgba(8, 145, 178, 0.35);
+}
+
+/* Hover: lift up with a soft purple glow. */
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(124, 58, 237, 0.5), 0 0 18px rgba(168, 85, 247, 0.45);
+}
+/* Cyan cards get a matching cyan glow on hover. */
+.accent-cyan .btn:hover:not(:disabled) {
+  box-shadow: 0 10px 28px rgba(8, 145, 178, 0.5), 0 0 18px rgba(34, 211, 238, 0.45);
+}
+
+/* Press: quick, smooth scale-down for a tactile "click" feel.
+   Overrides the hover translateY so the scale is what reads while held. */
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 0.08s; /* snappier on the way down */
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- Loading state ---------- */
+/* Keep the spinner + "Running…" text centered together inside the button. */
+.btn-loading-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+/* Active/loading button gets a smooth pulsing glow.
+   Overrides the dimmed :disabled opacity so it reads as "working", not "off". */
+.btn-loading {
+  opacity: 1 !important;
+  animation: btnPulse 1.3s ease-in-out infinite;
+}
+@keyframes btnPulse {
+  0%, 100% { box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35), 0 0 0 rgba(168, 85, 247, 0); }
+  50% { box-shadow: 0 6px 24px rgba(124, 58, 237, 0.5), 0 0 22px rgba(168, 85, 247, 0.55); }
+}
+/* Cyan cards pulse with a cyan glow to match their accent. */
+.accent-cyan .btn-loading {
+  animation-name: btnPulseCyan;
+}
+@keyframes btnPulseCyan {
+  0%, 100% { box-shadow: 0 6px 20px rgba(8, 145, 178, 0.35), 0 0 0 rgba(34, 211, 238, 0); }
+  50% { box-shadow: 0 6px 24px rgba(8, 145, 178, 0.5), 0 0 22px rgba(34, 211, 238, 0.55); }
+}
+
+/* Small status line shown beneath the button while computing. */
+.computing-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  letter-spacing: 0.4px;
+  /* gentle shimmer so it feels "live" */
+  animation: notePulse 1.6s ease-in-out infinite;
+}
+@keyframes notePulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* ============================================================
+   Quantum Circuit Builder (Card 5)
+   ============================================================ */
+
+/* ---------- Gate palette (H / X / Z) ---------- */
+.gate-palette {
+  display: flex;
+  gap: 12px;
+}
+.gate-btn {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-bright);
+  cursor: pointer;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  /* glowing square with a purple→cyan tint */
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.2), rgba(34, 211, 238, 0.14));
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.gate-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--purple);
+  box-shadow: 0 0 18px var(--purple-glow);
+}
+.gate-btn:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Visual circuit sequence ---------- */
+.circuit-track {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px dashed var(--card-border);
+}
+.circuit-placeholder {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Each step is a badge; steps after the first get a connector line before them. */
+.circuit-step {
+  display: inline-flex;
+  align-items: center;
+}
+.circuit-step:not(:first-child)::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  opacity: 0.6;
+}
+
+.gate-badge {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-bright);
+  border-radius: 9px;
+  /* pop in smoothly each time a gate is added */
+  animation: gatePop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Per-gate colours, all within the purple/cyan theme. */
+.gate-H {
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--purple-glow);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+}
+.gate-X {
+  background: rgba(34, 211, 238, 0.16);
+  border: 1px solid var(--cyan-glow);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+}
+.gate-Z {
+  background: rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(124, 58, 237, 0.6);
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.4);
+}
+@keyframes gatePop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- Ghost button (Clear) ---------- */
+/* Reuses .btn but as a quiet secondary action; sits right under the track. */
+.btn-ghost {
+  margin-top: 0;
+  align-self: flex-end;
+  width: auto;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid var(--card-border);
+}
+.btn-ghost:hover:not(:disabled) {
+  transform: none;
+  color: var(--text-bright);
+  border-color: var(--purple);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
+}
+
+/* ---------- Results ---------- */
+.result {
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Result block fades in with a gentle slide-up whenever it appears
+     (it mounts fresh each run, so the animation replays every time). */
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Shor factorization equation */
+.equation {
+  font-family: var(--mono);
+  font-size: 30px;
+  text-align: center;
+  margin: 4px 0;
+}
+.equation .num { color: var(--text-bright); }
+.equation .op { color: var(--text-dim); }
+.equation .prime {
+  color: var(--purple);
+  font-weight: 700;
+  text-shadow: 0 0 14px var(--purple-glow);
+}
+
+.hint {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* Key/value stat rows */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+}
+.stat-key { color: var(--text-dim); }
+.stat-val {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+/* Status banners (secure / breach / success / fail) */
+.status-banner {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.status-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.status-banner.safe {
+  color: var(--green);
+  background: rgba(52, 232, 160, 0.1);
+  border: 1px solid rgba(52, 232, 160, 0.35);
+}
+.status-banner.danger {
+  color: var(--red);
+  background: rgba(255, 90, 120, 0.1);
+  border: 1px solid rgba(255, 90, 120, 0.4);
+  animation: pulseDanger 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseDanger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 120, 0.0); }
+  50% { box-shadow: 0 0 22px 0 rgba(255, 90, 120, 0.35); }
+}
+
+/* ---------- Hadamard probability bars ---------- */
+.bar-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text);
+}
+.bar-track {
+  height: 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  width: 0;
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fill-cyan {
+  background: linear-gradient(90deg, #0891b2, var(--cyan));
+  box-shadow: 0 0 14px var(--cyan-glow);
+}
+.fill-purple {
+  background: linear-gradient(90deg, #7c3aed, var(--purple));
+  box-shadow: 0 0 14px var(--purple-glow);
+}
+
+/* ============================================================
+   Data visualizations (recharts + custom gauges)
+   ============================================================ */
+
+/* ---------- BB84 error-rate gauge ---------- */
+.gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12.5px;
+}
+.gauge-title {
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+.gauge-val {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.gauge-val.safe { color: var(--green); }
+.gauge-val.danger { color: var(--red); }
+
+/* Track holds the fill and the fixed 15% threshold marker. */
+.gauge-track {
+  position: relative;
+  height: 18px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+}
+.gauge-fill {
+  height: 100%;
+  border-radius: 10px;
+  /* animate the fill growing out from the left */
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+}
+/* Secure (below 15%) → green glow. */
+.gauge-fill.low {
+  background: linear-gradient(90deg, #16a34a, var(--green));
+  box-shadow: 0 0 14px rgba(52, 232, 160, 0.5);
+}
+/* Breached (15%+) → red glow. */
+.gauge-fill.high {
+  background: linear-gradient(90deg, #b91c1c, var(--red));
+  box-shadow: 0 0 14px rgba(255, 90, 120, 0.5);
+}
+
+/* Dashed vertical line marking the 15% threshold, sits above the fill. */
+.gauge-threshold {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 0;
+  border-left: 2px dashed rgba(244, 246, 255, 0.7);
+  pointer-events: none;
+}
+.gauge-threshold-label {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ---------- RSA prime-factor badges ---------- */
+.factor-viz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 6px 0 2px;
+}
+.factor-badge {
+  /* Circular for small factors, but grows into a rounded "pill" with padding
+     so big multi-digit factors (e.g. 999919's primes) never overflow. */
+  min-width: 58px;
+  height: 58px;
+  padding: 0 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-family: var(--mono);
+  /* Scale the digits down a touch on small cards so long numbers stay on one line. */
+  font-size: clamp(16px, 4.5vw, 22px);
+  font-weight: 700;
+  color: var(--text-bright);
+  background: radial-gradient(circle at 30% 25%, rgba(168, 85, 247, 0.35), rgba(124, 58, 237, 0.15));
+  border: 1px solid var(--purple-glow);
+  box-shadow: 0 0 18px var(--purple-glow), inset 0 0 12px rgba(168, 85, 247, 0.25);
+}
+.factor-op {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* ---------- RSA "Try these" suggestion chips ---------- */
+.suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.suggest-label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.suggest-chip {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 5px 11px;
+  color: var(--cyan);
+  cursor: pointer;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.suggest-chip:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+.suggest-chip:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- RSA scalable equation (handles big numbers) ---------- */
+/* Lets the "number = p × q" line wrap and shrink instead of overflowing the
+   card when the factors get large. Scoped to RSA so the Race equation is
+   untouched. */
+.eq-scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 6px;
+  font-size: clamp(20px, 6vw, 30px);
+  word-break: break-word;
+}
+
+/* ---------- Informative (non-error) banner: prime / no-factor ---------- */
+.info-banner {
+  margin-top: 4px;
+  padding: 14px;
+  border-radius: 11px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--cyan-glow);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.15);
+}
+
+/* ---------- recharts chart wrapper ---------- */
+.chart-block {
+  margin-top: 4px;
+}
+.chart-block .result-label {
+  margin-bottom: 6px;
+}
+/* Remove the default focus outline recharts puts on the SVG surface. */
+.chart-block .recharts-surface:focus {
+  outline: none;
+}
+
+/* ============================================================
+   Classical vs Quantum Race (Card 6)
+   ============================================================ */
+.race-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.race-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text);
+}
+.race-steps {
+  font-family: var(--mono);
+  color: var(--text-dim);
+}
+
+/* Race bars reuse .bar-track / .bar-fill (which already animate width over ~1s);
+   only the fill colours differ per racer. */
+.race-classical {
+  background: linear-gradient(90deg, #b91c1c, #f97316);
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.45);
+}
+.race-quantum {
+  background: linear-gradient(90deg, #7c3aed, var(--cyan));
+  box-shadow: 0 0 14px var(--cyan-glow);
+}
+
+/* Winner banner — glowing purple/cyan, gently pulsing. */
+.race-winner {
+  color: var(--text-bright);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(34, 211, 238, 0.16));
+  border: 1px solid var(--cyan-glow);
+  animation: raceGlow 1.8s ease-in-out infinite;
+}
+@keyframes raceGlow {
+  0%, 100% { box-shadow: 0 0 16px rgba(34, 211, 238, 0.25), inset 0 0 14px rgba(168, 85, 247, 0.12); }
+  50% { box-shadow: 0 0 28px rgba(34, 211, 238, 0.45), inset 0 0 20px rgba(168, 85, 247, 0.22); }
+}
+
+/* Smaller equation than the RSA card so it fits below the race. */
+.race-eq {
+  font-size: 22px;
+  margin: 2px 0 0;
+}
+
+/* ============================================================
+   Shared bits for multi-button cards (Cards 7 & 8)
+   ============================================================ */
+/* Stacked full-width action buttons (Deutsch-Jozsa). */
+.dual-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto; /* keep the button group anchored toward the card bottom */
+}
+.dual-btns .btn {
+  margin-top: 0; /* the group handles spacing, not each button */
+}
+
+/* Row of square state buttons (Teleportation), centered. */
+.state-btns {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: auto;
+}
+
+/* Inline loader + caption used by cards whose buttons can't host the spinner. */
+.loader-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.loader-row .computing-note {
+  margin: 0; /* override the default top margin when shown inline */
+}
+
+/* ============================================================
+   Deutsch-Jozsa Algorithm (Card 7)
+   ============================================================ */
+.dj-verdict {
+  text-align: center;
+  margin: 2px 0;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--purple);
+  text-shadow: 0 0 14px var(--purple-glow);
+}
+.dj-compare {
+  display: flex;
+  gap: 12px;
+}
+.dj-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px;
+  text-align: center;
+  border-radius: 11px;
+  border: 1px solid var(--card-border);
+}
+.dj-side-label {
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.dj-side-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.dj-side-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+/* Classical side muted/red, quantum side highlighted cyan. */
+.dj-side.classical {
+  background: rgba(255, 90, 120, 0.08);
+  border-color: rgba(255, 90, 120, 0.3);
+}
+.dj-side.quantum {
+  background: rgba(34, 211, 238, 0.1);
+  border-color: var(--cyan-glow);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.2);
+}
+.dj-side.quantum .dj-side-val {
+  color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan-glow);
+}
+
+/* ============================================================
+   Quantum Teleportation (Card 8)
+   ============================================================ */
+.teleport-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.teleport-party {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--card-border);
+}
+.teleport-name {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.teleport-state {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cyan);
+  text-shadow: 0 0 14px var(--cyan-glow);
+}
+.teleport-role {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* The entanglement link: a glowing line with a pulsing chain icon. */
+.teleport-link {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.teleport-link-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  box-shadow: 0 0 10px var(--cyan-glow);
+  animation: teleportFlow 1.6s ease-in-out infinite;
+}
+.teleport-link-icon {
+  position: relative;
+  font-size: 16px;
+  animation: teleportPulse 1.6s ease-in-out infinite;
+}
+@keyframes teleportFlow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+@keyframes teleportPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* ---------- Error message ---------- */
+.error-msg {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--red);
+  background: rgba(255, 90, 120, 0.1);
+  border: 1px solid rgba(255, 90, 120, 0.35);
+}
+
+/* ---------- Inline code chips ---------- */
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.18);
+}
+
+/* ============================================================
+   Quantum Fourier Transform (Card 9)
+   ============================================================ */
+/* Row of quick-pick qubit buttons (2 / 3 / 4). */
+.qft-qubit-btns {
+  display: flex;
+  gap: 10px;
+}
+.qft-qubit-btn {
+  flex: 1;
+  padding: 10px 0;
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+.qft-qubit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--purple);
+  box-shadow: 0 0 14px var(--purple-glow);
+}
+.qft-qubit-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* Active selection glows in the purple accent. */
+.qft-qubit-btn.active {
+  color: var(--text-bright);
+  border-color: var(--purple);
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.25), rgba(124, 58, 237, 0.15));
+  box-shadow: 0 0 16px var(--purple-glow), inset 0 0 10px rgba(168, 85, 247, 0.2);
+}
+
+/* ============================================================
+   Activity History (full-width panel below the card grid)
+   ============================================================ */
+.history-panel {
+  max-width: 1180px;
+  /* Matches the grid width and centers; spacing separates it from the cards. */
+  margin: 32px auto 0;
+  padding: 26px;
+  border-radius: 18px;
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  /* Soft purple→cyan glow to match the cards' accent treatment. */
+  position: relative;
+  overflow: hidden;
+}
+/* Glowing top edge, blending both accent colours. */
+.history-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), transparent);
+  opacity: 0.85;
+}
+
+/* ---------- Panel header (title + clear button) ---------- */
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.history-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.history-icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+}
+.history-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+/* Reuses .btn.btn-ghost; just removes the right-align self-stretch quirk. */
+.history-clear {
+  align-self: center;
+}
+
+/* ---------- Empty placeholder ---------- */
+.history-empty {
+  margin: 0;
+  padding: 28px 14px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-dim);
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Scrollable feed ---------- */
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Cap the height so a long history scrolls instead of pushing the footer down. */
+  max-height: 340px;
+  overflow-y: auto;
+  /* Slim, theme-tinted scrollbar. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--purple-glow) transparent;
+}
+.history-list::-webkit-scrollbar {
+  width: 8px;
+}
+.history-list::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.4);
+  border-radius: 8px;
+}
+
+/* Each log entry: timestamp · colour-coded badge · summary text. */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--card-border);
+  /* Newest item slides in from the top each time it's added. */
+  animation: fadeIn 0.4s ease;
+}
+.history-time {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Colour-coded algorithm badge (purple/cyan to match the source card). */
+.history-badge {
+  flex: none;
+  min-width: 120px;
+  text-align: center;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.badge-purple {
+  color: var(--purple);
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid var(--purple-glow);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+}
+.badge-cyan {
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--cyan-glow);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.18);
+}
+
+.history-summary {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* On narrow screens stack each entry so nothing gets cramped. */
+@media (max-width: 600px) {
+  .history-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .history-badge {
+    min-width: 0;
+  }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  margin: 56px auto 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .header h1 { font-size: 28px; }
+  .app { padding: 32px 16px 48px; }
+}
+
+/* ============================================================
+   RSA Attack Demo (Card 10) — dramatic 4-step story
+   ============================================================ */
+/* The story is a vertical stack of numbered "step" panels. Each one starts
+   hidden + nudged down, then `.show` (toggled in JS one step at a time) fades
+   and slides it into place for the staggered, cinematic reveal. */
+.rsa-story {
+  gap: 14px;
+}
+.rsa-step {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* hidden until revealed */
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.rsa-step.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Step header: number badge · title · icon ---------- */
+.rsa-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rsa-step-num {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+  color: var(--text-bright);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+}
+.rsa-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-bright);
+}
+.rsa-step-icon {
+  margin-left: auto;
+  font-size: 18px;
+}
+
+/* ---------- Plaintext box (steps 1 & 4) ---------- */
+.rsa-plaintext {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--green);
+  background: rgba(52, 232, 160, 0.08);
+  border: 1px dashed rgba(52, 232, 160, 0.4);
+  word-break: break-word;
+}
+/* In the final "broken" step the recovered text glows red instead of green. */
+.rsa-plaintext-broken {
+  color: var(--red);
+  background: rgba(255, 90, 120, 0.1);
+  border-color: rgba(255, 90, 120, 0.45);
+  text-shadow: 0 0 14px rgba(255, 90, 120, 0.45);
+}
+
+/* ---------- Key rows (public key / private key) ---------- */
+.rsa-keyrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rsa-key-label {
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* ---------- Cipher numbers ---------- */
+.rsa-cipher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rsa-cipher-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--cyan-glow);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.15);
+}
+
+/* ---------- Small status tags inside steps ---------- */
+.rsa-tag {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rsa-tag-secure {
+  color: var(--cyan);
+}
+.rsa-tag-broken {
+  color: var(--red);
+  text-shadow: 0 0 12px rgba(255, 90, 120, 0.4);
+}
+
+/* ---------- Step accent colours ---------- */
+/* STEP 1: safe / green */
+.rsa-safe {
+  border-color: rgba(52, 232, 160, 0.35);
+  background: rgba(52, 232, 160, 0.05);
+}
+/* STEP 2: secure-looking / cyan */
+.rsa-secure {
+  border-color: var(--cyan-glow);
+  background: rgba(34, 211, 238, 0.05);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.12);
+}
+/* STEP 3: under attack / red-purple, gently pulsing to feel "live". */
+.rsa-attack {
+  border-color: rgba(168, 85, 247, 0.55);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(255, 90, 120, 0.08));
+}
+.rsa-attack.show {
+  animation: rsaAttackPulse 1.8s ease-in-out infinite;
+}
+@keyframes rsaAttackPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(168, 85, 247, 0.2); }
+  50% { box-shadow: 0 0 26px rgba(255, 90, 120, 0.35); }
+}
+/* STEP 4: broken / red */
+.rsa-broken {
+  border-color: rgba(255, 90, 120, 0.45);
+  background: rgba(255, 90, 120, 0.07);
+}
+
+/* ---------- Quantum factoring visual (n = p × q) ---------- */
+.rsa-factor-eq {
+  margin: 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.rsa-factor-viz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 2px 0;
+}
+.rsa-prime {
+  min-width: 52px;
+  height: 52px;
+  padding: 0 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: clamp(15px, 4vw, 20px);
+  font-weight: 700;
+  color: var(--text-bright);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 90, 120, 0.3), rgba(168, 85, 247, 0.18));
+  border: 1px solid rgba(255, 90, 120, 0.5);
+  box-shadow: 0 0 16px rgba(255, 90, 120, 0.35), inset 0 0 12px rgba(168, 85, 247, 0.2);
+}
+.rsa-op {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* ---------- Accessibility: respect reduced-motion preference ----------
+   Users who ask their OS to minimize motion get a calm, instant UI:
+   cards start fully visible and all looping/entrance animations are off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .card { opacity: 1; }
+}

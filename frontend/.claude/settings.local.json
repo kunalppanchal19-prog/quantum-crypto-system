@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(if \\(Test-Path node_modules/recharts/package.json\\) { \\(Get-Content node_modules/recharts/package.json | ConvertFrom-Json\\).version } else { \"recharts NOT installed\" })",
+      "PowerShell(Start-Process \"http://localhost:5174/\")",
+      "PowerShell(\"Opened dashboard in default browser.\")",
+      "Bash(npx vite *)",
+      "Bash(tee /tmp/vite-dev.log)",
+      "Read(//c/Users/kunal/OneDrive/Desktop/quantum-crypto-system/**)",
+      "Bash(ls -la backend)",
+      "Bash(ls -la frontend)",
+      "Bash(printf '%s\\\\n' '# Node' node_modules/ dist/ '' '# Python' venv/ .venv/ __pycache__/ *.pyc '' '# Environment' .env '' '# OS / Editor' .DS_Store '' '# Logs' *.log)"
+    ]
+  }
+}

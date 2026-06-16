@@ -1,0 +1,82 @@
+/* ============================================================
+   QuantumLoader — electrons orbiting a glowing nucleus.
+   Everything scales off the --ql-size custom property (set
+   inline by the component), so one component works at any size.
+   Colors reuse the global theme tokens from index.css.
+   ============================================================ */
+
+.qloader {
+  position: relative;
+  display: inline-block;
+  flex: none; /* don't let flex layouts squash it */
+  width: var(--ql-size, 56px);
+  height: var(--ql-size, 56px);
+  vertical-align: middle;
+}
+
+/* ---------- Nucleus: gently pulsing glowing core ---------- */
+.qloader-nucleus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #ffffff, var(--purple) 70%);
+  box-shadow: 0 0 10px var(--purple-glow), 0 0 18px var(--cyan-glow);
+  animation: ql-pulse 1.2s ease-in-out infinite;
+}
+
+/* ---------- Orbits: tilted ellipses that rotate ----------
+   Each orbit box is centered on the loader (top/left math puts its
+   center at 50%/50%), so rotating it spins the electron around the
+   nucleus. Different tilts + speeds give the classic atom look. */
+.qloader-orbit {
+  position: absolute;
+  left: 0;
+  top: 29%;
+  width: 100%;
+  height: 42%;
+  border-radius: 50%;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+}
+.orbit-1 { animation: ql-spin1 1.5s linear infinite; }
+.orbit-2 { animation: ql-spin2 2.1s linear infinite; }
+.orbit-3 { animation: ql-spin3 1.2s linear infinite; }
+
+/* ---------- Electrons: dots riding each orbit's edge ----------
+   Sized off --ql-size (not %) so they stay perfectly circular
+   regardless of the orbit ellipse's aspect ratio. */
+.qloader-electron {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: calc(var(--ql-size, 56px) * 0.16);
+  height: calc(var(--ql-size, 56px) * 0.16);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.orbit-1 .qloader-electron {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+.orbit-2 .qloader-electron {
+  background: var(--purple);
+  box-shadow: 0 0 8px var(--purple-glow);
+}
+.orbit-3 .qloader-electron {
+  background: #ffffff;
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+
+/* ---------- Keyframes ----------
+   Each spin keyframe starts at the orbit's base tilt so the three
+   rings keep their offset angles while rotating a full turn. */
+@keyframes ql-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.85; }
+}
+@keyframes ql-spin1 { from { transform: rotate(0deg); }   to { transform: rotate(360deg); } }
+@keyframes ql-spin2 { from { transform: rotate(60deg); }  to { transform: rotate(420deg); } }
+@keyframes ql-spin3 { from { transform: rotate(120deg); } to { transform: rotate(480deg); } }

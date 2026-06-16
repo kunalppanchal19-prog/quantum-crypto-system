@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"from qft import qft_demo, qft_matrix, apply_qft; import numpy as np; M=qft_matrix\\(4\\); print\\('unitary:', np.allclose\\(M.conj\\(\\).T @ M, np.eye\\(4\\)\\)\\); inp,out=qft_demo\\(8\\); print\\('in ', [round\\(float\\(v\\),3\\) for v in inp]\\); print\\('out', [round\\(float\\(v\\),3\\) for v in out]\\)\")",
+      "Bash(python -c \"import api; r=api.qft_endpoint\\(3\\); print\\(r['n_qubits'], r['dimension']\\); print\\('in ', r['input_amplitudes']\\); print\\('out', r['output_amplitudes']\\); print\\('bad n:', api.qft_endpoint\\(5\\)\\)\")",
+      "Bash(python -m py_compile api.py qft.py)",
+      "Bash(python -c ' *)",
+      "Bash(python rsa_demo.py)",
+      "Bash(python -c \"import api; print\\([r.path for r in api.app.routes if 'rsa' in r.path]\\)\")",
+      "Read(//c/Users/kunal/OneDrive/Desktop/quantum-crypto-system/**)",
+      "Bash(python -c \"import fastapi\")",
+      "Bash(python -m py_compile api.py rsa_demo.py)"
+    ]
+  }
+}
